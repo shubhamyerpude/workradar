@@ -19,7 +19,11 @@
   let toastTimer = null;
 
   function loadState() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || { ov: {}, log: [] }; }
+    try {
+      // Saved changes can be damaged or from an older version: keep only the parts that are usable
+      const v = JSON.parse(localStorage.getItem(KEY)) || {};
+      return { ov: v.ov && typeof v.ov === "object" && !Array.isArray(v.ov) ? v.ov : {}, log: Array.isArray(v.log) ? v.log : [] };
+    }
     catch (e) { return { ov: {}, log: [] }; }
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -735,6 +739,9 @@
   }
 
   // ---------- Router ----------
+  const FEED_TABS = ["open", "blocked", "snoozed", "done", "all"];
+  // A mistyped address can hold text that can't be decoded: use it as it is instead of failing
+  function decode(t) { try { return decodeURIComponent(t); } catch (e) { return t; } }
   function route() {
     const view = $("#view");
     const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
@@ -742,10 +749,19 @@
     const page = parts[0]; let arg = parts.slice(1).join("/");
     // "Item details" in the menu opens today's top-ranked open item
     if (page === "item" && !arg && D) { const top = allItems().filter(isActive)[0]; if (top) { arg = top.id; history.replaceState(null, "", "#/item/" + arg); } }
+    if (page === "feed" && !query) {
+      // A plain link to the feed (menu, dashboard figures) starts with fresh filters, so old ones never hide items
+      feedFilter = { src: "all", status: FEED_TABS.includes(arg) ? arg : "open", pri: "all", ...COLF0 };
+    }
     if (page === "feed" && query) {
       // Filters live in the address, so a reload or a shared link keeps them
       const p = new URLSearchParams(query);
-      feedFilter = { status: p.get("status") || "open", src: p.get("src") || "all", pri: p.get("pri") || "all", owner: p.get("owner") || "all", st: p.get("st") || "all", age: p.get("age") || "all", q: p.get("q") || "" };
+      const one = (k, ok, dflt) => (ok.includes(p.get(k)) ? p.get(k) : dflt);
+      const many = (k, ok) => (p.get(k) || "").split(",").filter((v) => ok.includes(v)).join(",") || "all";
+      feedFilter = {
+        status: one("status", FEED_TABS, "open"), src: one("src", Object.keys(SRC), "all"), pri: many("pri", LEVELS),
+        owner: many("owner", ["none", "me"].concat(D ? D.team.map((t) => t.id) : [])), st: many("st", Object.keys(ST_NAME)), age: many("age", Object.keys(AGE_NAME)), q: p.get("q") || ""
+      };
     }
     document.querySelectorAll("[data-nav]").forEach((a) => {
       const on = a.dataset.nav === page;
@@ -757,12 +773,12 @@
     if (!D || sessionStorage.getItem("wr_fail")) { $("#topCrumbs").innerHTML = crumbs(trailFor(page, arg)); view.innerHTML = renderError(); updateNav(); return; }
     let html;
     if (page === "feed") html = renderFeed(arg);
-    else if (page === "item") html = renderDetail(decodeURIComponent(arg));
+    else if (page === "item") html = renderDetail(decode(arg));
     else if (page === "team") html = renderTeam();
     else if (page === "activity") html = renderActivity();
     else if (page === "states") html = renderStates();
     else if (page === "search") {
-      const q = decodeURIComponent(arg || "");
+      const q = decode(arg || "");
       if (document.activeElement !== $("#q")) $("#q").value = q;
       html = renderSearch(q);
     } else html = renderDashboard();
@@ -1018,7 +1034,7 @@
     if (d) {
       closePops();
       if (d.dataset.demo === "error") { sessionStorage.setItem("wr_fail", "1"); route(); }
-      else { localStorage.removeItem(KEY); S = { ov: {}, log: [] }; feedFilter = { src: "all", status: "open", pri: "all", ...COLF0 }; sessionStorage.removeItem("wr_fail"); route(); toast("Demo data reset"); }
+      else { localStorage.removeItem(KEY); S = { ov: {}, log: [] }; feedFilter = { src: "all", status: "open", pri: "all", ...COLF0 }; sessionStorage.removeItem("wr_fail"); if (location.hash.startsWith("#/feed")) history.replaceState(null, "", "#/feed"); route(); toast("Demo data reset"); }
     }
   });
   document.addEventListener("keydown", (e) => {
@@ -1055,11 +1071,11 @@
       const st = { blocked: "Blocked", snoozed: "Snoozed", done: "Done", all: "All items" }[feedFilter.status];
       return st ? [home, ["Priority Feed", "#/feed"], [st]] : [home, ["Priority Feed"]];
     }
-    if (page === "item") return [home, ["Priority Feed", "#/feed"], [decodeURIComponent(arg)]];
+    if (page === "item") return [home, ["Priority Feed", "#/feed"], [decode(arg)]];
     if (page === "team") return [home, ["Team"]];
     if (page === "activity") return [home, ["Activity"]];
     if (page === "states") return [home, ["System messages"]];
-    if (page === "search") return arg ? [home, ["Search", "#/search"], [`"${decodeURIComponent(arg)}"`]] : [home, ["Search"]];
+    if (page === "search") return arg ? [home, ["Search", "#/search"], [`"${decode(arg)}"`]] : [home, ["Search"]];
     return [home, ["Today's brief"]];
   }
 
