@@ -980,3 +980,28 @@ html[data-theme="dark"] .rbar-fill i.seg-ok { color: #fff; }
 .sum-facts small { display: block; font-size: var(--t-small); color: var(--ink-2); }
 .sum-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--rule); }
 @media (max-width: 760px) { .sum-facts > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------- Dashboard: every section is its own bordered card, with a divider under each heading ---------- */
+:root { --rule: #D3D9E0; }
+html[data-theme="dark"] { --rule: #3A4152; }
+.front > .lead { display: flex; flex-direction: column; gap: var(--s3); padding: 0; background: transparent; border: 0; border-radius: 0; }
+.front > .lead > section, .front > .lead > .mix { margin: 0; padding: var(--s3); background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+.front .section-head, .front .mix-head { margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.front .mix-bar { margin-top: var(--s2); }
+.front .lead-foot { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.front .lead-body { margin-top: var(--s2); max-width: none; }
+.front .row { border-radius: 0; }
+.front .timeline li:first-child { padding-top: 12px; }
+.front .timeline li:last-child { padding-bottom: 0; }
+.front .blk-sum { margin: var(--s2) 0 4px; }
+.front .blk-sum + .blocked-item { border-top: 0; }
+.front .blocked-item:last-child { padding-bottom: 0; }
+.front .side .legend { margin: 12px 0 4px; }
+/* Figures: one line above, straight lines between */
+.figures { margin-top: 12px; border-top: 1px solid var(--rule); }
+.fig { border-radius: 0; }
+@media (max-width: 1080px) { .front > .side { margin-top: 0; } }
+@media (max-width: 760px) {
+  .front > .lead > section, .front > .lead > .mix { padding: var(--s2); }
+  .fig:nth-child(-n+2) { border-top: 0; }
+}

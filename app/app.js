@@ -303,6 +303,7 @@
 
     <div class="front">
       <article class="lead" aria-label="Morning brief">
+        <section class="brief">
         <p class="dateline">Written by WorkRadar at ${clock(now)} from ${D.items.length} items: ${counts}.</p>
         <h2 class="lead-head">${esc(b.head)}</h2>
         <p class="lead-deck">${esc(b.deck)}</p>
@@ -311,6 +312,7 @@
           <span class="progress"><span class="bar"><i style="transform:scaleX(${b.total ? b.handled / b.total : 1})"></i></span>${b.handled} of ${b.total} handled</span>
           <span class="lead-actions"><button class="btn sm" data-act="copybrief">Copy as stakeholder update</button>${b.need.length ? `<button class="btn sm primary" data-act="triage">Start morning triage</button>` : `<a class="btn sm primary" href="#/feed">Open the full feed</a>`}</span>
         </div>
+        </section>
 
         ${mixChart(b.open, "Today's open work by priority")}
 
