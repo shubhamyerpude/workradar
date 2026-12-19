@@ -1,9 +1,13 @@
 # WorkRadar: acceptance tests
 
-**How to run:** open `app/index.html` in Chrome. Before starting, open the account menu (your name, bottom left) and click **Reset demo data** under Demo tools so every test starts from the same mock data.
+**How to run:** open https://workradar-teal.vercel.app (or `app/index.html`) in Chrome. Before starting, open the account menu (your name, bottom left) and click **Reset demo data** under Demo tools so every test starts from the same mock data.
 **Result key:** ✅ pass · ❌ fail · ⬜ not run yet
 
-**Last run: 19 Dec 2026, about 2 AM, Chrome, after the teal "Radar" redesign: 30 core checks were run automatically in the browser and all passed, plus the new tests in section 9 and a phone-width check; no console errors. L5 (Windows "reduce motion" setting) and L6 (full keyboard-only walk-through) are still to check by hand.** Earlier run (Morning paper look): 54 of 56 passed.
+**Last full check: 19 Dec 2026, about 2:40 PM, on the live app in Chrome.** 133 of 142 automated checks passed. The 9 failures came from 5 causes, listed in section 10; all were fixed, and 60 of 60 follow-up checks passed on the live app. The full 142 were not repeated. The final dashboard layout passed 156 checks on a test copy before it went live at 2:53 PM.
+
+**Not covered in that check:** L5 (reduce motion) and L6 (keyboard only) have never been run. A4 (copying the brief) and X12 (message stays for 10 seconds) passed in an earlier run and were not repeated.
+
+**Known limit:** the "due today" figure opens all 18 open items, not only the 7 due today.
 
 Each test says what to do and what you should see. Numbers come from the mock data in `app/data.js`.
 
@@ -69,7 +73,7 @@ Each test says what to do and what you should see. Numbers come from the mock da
 | X4 | Click Assign on "Escalation: settlement delays for Zestly" (unassigned) | A pop-up listing the team with roles and open-item counts; one person marked "Suggested" | ✅ |
 | X5 | Pick a person | Owner changes; message "Assigned to …" with Undo | ✅ |
 | X6 | Click Snooze on an item due within 24 hours | Options In 1 hour, Tomorrow morning (9:00 AM), Next week (Monday 9:00 AM) with exact times, plus a "Heads up" due-soon warning | ✅ |
-| X7 | Pick "Tomorrow morning" | The item leaves Open and appears under Snoozed with "Snoozed until …"; the red count drops if it was critical | ✅ |
+| X7 | Pick "Tomorrow morning" | The item leaves Open and appears under Snoozed with "Snoozed until …"; the amber count drops if it was critical | ✅ |
 | X8 | Under Snoozed, click Wake up | The item returns to Open | ✅ |
 | X9 | Make some changes, then reload | Changes are still there (saved in the browser) | ✅ |
 | X10 | Press Esc or click outside a pop-up | It closes without changing anything, and focus goes back to the button that opened it | ✅ |
@@ -112,3 +116,14 @@ Each test says what to do and what you should see. Numbers come from the mock da
 | N12 | Team → Nudge, then Assign an item with no owner | Messages confirm both; "No owner" drops to 1 | ✅ |
 | N13 | Click Activity, then each tab | All 29, Closed 3, Messages 22, Updates 4, Your actions 0 (fresh data) | ✅ |
 | N14 | After N12, open Activity → Your actions | Both actions are listed, newest first | ✅ |
+
+## 10. Added after the live check (19 Dec)
+| ID | Do this | You should see | Result |
+|---|---|---|---|
+| Q1 | Filter the feed, go back to the dashboard, then click a different figure | Only the new filter applies; the old one is gone | ✅ |
+| Q2 | Filter the feed, then use Reset demo data | The filters are cleared too | ✅ |
+| Q3 | View the app at tablet and small-phone widths | Nothing is cut off and the page does not scroll sideways | ✅ |
+| Q4 | Type a wrong page address | The app still opens a usable page | ✅ |
+| Q5 | Open the app when its saved data is damaged | The app still opens | ✅ |
+| Q6 | Look at the dashboard in day and night mode | Each section is its own bordered card with a divider under its heading | ✅ |
+| Q7 | Open an item | A Summary card with the main sentence in bold | ✅ |
