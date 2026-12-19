@@ -145,9 +145,6 @@
   function itemSummary(it) {
     const last = it.thread[it.thread.length - 1];
     const owner = person(it.owner);
-    let s = `${it.type} from ${SRC[it.source]}, raised by ${it.reporter} ${ago(it.ageH)}. ${it.snippet}`;
-    if (it.thread.length > 1) s += ` Latest update from ${last.who} (${ago(last.agoH)}): “${last.text}”`;
-    s += owner ? ` Currently with ${owner.name}.` : " Nobody owns this yet.";
     let next;
     if (it.status === "done") next = { text: "Already done. Reopen it if the problem comes back.", act: null };
     else if (it.blocked && /reviewer/.test(it.blocked.by)) next = { text: `Find a reviewer: ask the backend team to pick this up. ${owner ? owner.name.split(" ")[0] : "The author"} has been waiting ${fmtDur(it.blocked.sinceH)}.`, act: "nudge", label: "Ask the team" };
@@ -156,7 +153,7 @@
     else if (it.type === "Decision" || (it.mentionsMe && it.owner !== "me")) next = { text: `Reply to ${last.who.split(" (")[0]}. They asked for you directly.`, act: "reply", label: "Draft reply" };
     else if (it.owner === "me") next = { text: "This one is yours. Block 30 minutes for it or snooze it to a better time.", act: "snooze", label: "Snooze" };
     else next = { text: `${owner.name.split(" ")[0]} is on it. Keep an eye on it; no action needed from you yet.`, act: null };
-    return { text: s, next };
+    return { next };
   }
 
   function suggestAssignee(it) {
@@ -626,6 +623,7 @@
     if (!it) return empty("error", "We couldn't find that item.", `There is no item called “${esc(id)}”. It may have been removed from the source tool.`, `<a class="btn primary" href="#/feed">Back to the feed</a>`);
     const rank = items.filter(isActive).findIndex((i) => i.id === id) + 1;
     const sum = itemSummary(it);
+    const last = it.thread[it.thread.length - 1];
     const owner = person(it.owner);
     const lv = level(it.score);
     const rankText = rank ? `It ranks ${ORDINALS[rank] || "#" + rank} of ${items.filter(isActive).length} open items today.` : "";
@@ -634,8 +632,16 @@
       <div class="row-meta">${srcPill(it.source)}<span>${it.id}</span><span>${esc(it.type)}</span>${flags(it)}${it.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}</div></div>${ring(it.score, true)}</header>
     <div class="grid-main">
       <article class="story">
-        <p class="dateline">Summary written by WorkRadar from ${it.thread.length} message${it.thread.length === 1 ? "" : "s"} in ${SRC[it.source]}. Rule-based, so check the source before acting.</p>
-        <p class="story-text">${esc(sum.text)}</p>
+        <section class="sum">
+          <div class="section-head"><h3>Summary</h3><span class="meta">from ${it.thread.length} message${it.thread.length === 1 ? "" : "s"} in ${SRC[it.source]}</span></div>
+          <p class="sum-lead">${esc(it.snippet)}</p>
+          <dl class="sum-facts">
+            ${it.thread.length > 1 ? `<div><dt>Latest update</dt><dd>“${esc(last.text)}”<small>${esc(last.who)}, ${ago(last.agoH)}</small></dd></div>` : ""}
+            <div><dt>Raised by</dt><dd>${esc(it.reporter)}, ${ago(it.ageH)}</dd></div>
+            <div><dt>Now with</dt><dd>${owner ? esc(owner.name) : "Nobody yet"}</dd></div>
+          </dl>
+          <p class="meta sum-note">Written by WorkRadar using rules, so check the source before acting.</p>
+        </section>
 
         <section class="next">
           <div class="section-head"><h3>What to do next</h3></div>
