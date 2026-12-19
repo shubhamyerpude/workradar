@@ -940,3 +940,34 @@ html[data-theme="dark"] .tm-blk { background: #2A2112; border-color: #4A3A18; }
   .topbar.searching .top-date { display: none; }
   .topbar.searching .search { flex: 0 1 320px; min-width: 0; }
 }
+
+/* ---------- Visual polish after the design review (19 Dec) ---------- */
+/* Bell count sits in the middle of its circle */
+.icon-btn .dot { line-height: 14px; }
+/* Row actions are always visible: before, they only appeared on hover and left an empty gap */
+.row-actions { opacity: 1; }
+/* Dashboard rows: full titles, with the actions on their own line */
+@media (min-width: 761px) {
+.lead .row { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px var(--s2); }
+.lead .row-title { white-space: normal; }
+.lead .row > .row-actions { grid-column: 2; margin-left: -10px; }
+.lead .row > .row-side { grid-column: 3; grid-row: 1; }
+}
+/* Who is blocked: initials no longer cover each other */
+.blk-sum { flex-direction: column; align-items: flex-start; gap: 10px; }
+.stack .av { margin-left: -4px; }
+.blocked-foot .btn.ghost { border-color: var(--rule); color: var(--ink); }
+/* Search: no stray line above a person */
+.person { border-top: 0; padding: 0; }
+/* Messages without a picture use the full width */
+.empty:not(.calm):not(.error) { grid-template-columns: minmax(0, 52ch); }
+/* Loading blocks are visible on a light page */
+html:not([data-theme="dark"]) .skel { background: #E3E8EE; }
+/* Night mode: dark numbers on light colours, light numbers on dark ones */
+html[data-theme="dark"] .icon-btn .dot, html[data-theme="dark"] .rbar-fill i.seg-due { color: #0F1117; }
+html[data-theme="dark"] .rbar-fill i.seg-ok { color: #fff; }
+/* Room to scroll past the Ask button */
+#view { padding-bottom: 96px; }
+/* Below desktop width the brief card keeps its right edge; on phones the column headings are hidden because rows stack */
+@media (max-width: 1080px) { .lead { padding-right: var(--s3); border-right: 1px solid var(--rule); } }
+@media (max-width: 760px) { .lead { padding-right: var(--s2); } .fhead { display: none; } }
