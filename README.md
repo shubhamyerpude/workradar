@@ -2,6 +2,8 @@
 
 One morning view for an engineering manager: what needs you today, what happened, and who is blocked, instead of checking Slack, Jira, GitHub and email separately.
 
+**Live app:** https://workradar-teal.vercel.app
+
 ## Run it
 Open `app/index.html` in Chrome or Edge. There is nothing to install. An internet connection is only used to load the fonts.
 
